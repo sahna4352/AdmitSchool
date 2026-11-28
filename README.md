@@ -87,7 +87,7 @@ Alternatively, use the Live Server extension in Visual Studio Code.
 
 ## 🌐 Live Demo
 
-[View AdmitSchool Live Website](YOUR-LIVE-WEBSITE-LINK)
+[View AdmitSchool Live Website](https://sahna4352.github.io/AdmitSchool/)
 
 ## 📸 Screenshots
 
