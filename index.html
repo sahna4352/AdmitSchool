@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AdmitSchool - Online Admission Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Auth Modal / Role Login Overlay -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="auth-title"><i class="fa-solid fa-graduation-cap"></i> AdmitSchool Portal Access</h2>
+        <button id="close-auth-btn" class="icon-btn" aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-auth-tab="login">Login</button>
+        <button class="tab-btn" data-auth-tab="register">Register Account</button>
+      </div>
+      <form id="login-form" class="auth-form">
+        <label>Email Address
+          <input type="email" id="login-email" value="admin@admitschool.edu" required>
+        </label>
+        <label>Role
+          <select id="login-role">
+            <option value="Admin">Admin</option>
+            <option value="Staff">Staff</option>
+            <option value="Applicant">Applicant</option>
+          </select>
+        </label>
+        <label>Password
+          <input type="password" id="login-pass" value="••••••••" required>
+        </label>
+        <button type="submit" class="btn btn-primary w-100">Sign In</button>
+      </form>
+      <form id="signup-form" class="auth-form hidden">
+        <label>Full Name
+          <input type="text" id="signup-name" placeholder="Rohan Verma" required>
+        </label>
+        <label>Email Address
+          <input type="email" id="signup-email" placeholder="rohan@example.com" required>
+        </label>
+        <label>Account Role
+          <select id="signup-role">
+            <option value="Applicant">Applicant</option>
+            <option value="Staff">Staff</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary w-100">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Letter / Receipt Print Preview Modal -->
+  <div id="preview-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="preview-title">Document Preview</h2>
+        <div class="flex-gap">
+          <button onclick="window.print()" class="btn btn-primary btn-sm"><i class="fa-solid fa-print"></i> Print / Save PDF</button>
+          <button id="close-preview-btn" class="icon-btn" aria-label="Close preview"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div id="preview-body" class="preview-document"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <span>AdmitSchool</span>
+      </div>
+      <nav aria-label="Main Sidebar Navigation">
+        <ul class="nav-links">
+          <li><a href="#dashboard" class="nav-item active" data-section="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+          <li><a href="#register" class="nav-item" data-section="register"><i class="fa-solid fa-user-plus"></i> Student Registration</a></li>
+          <li><a href="#apply" class="nav-item" data-section="apply"><i class="fa-solid fa-file-pen"></i> Application Form</a></li>
+          <li><a href="#applications" class="nav-item" data-section="applications"><i class="fa-solid fa-list-check"></i> Application Listing</a></li>
+          <li><a href="#application-detail" class="nav-item" data-section="application-detail"><i class="fa-solid fa-folder-open"></i> Application Detail</a></li>
+          <li><a href="#documents" class="nav-item" data-section="documents"><i class="fa-solid fa-cloud-arrow-up"></i> Document Upload</a></li>
+          <li><a href="#review" class="nav-item" data-section="review"><i class="fa-solid fa-clipboard-check"></i> Application Review</a></li>
+          <li><a href="#exam-scores" class="nav-item" data-section="exam-scores"><i class="fa-solid fa-pen-to-square"></i> Entrance Exams</a></li>
+          <li><a href="#merit-list" class="nav-item" data-section="merit-list"><i class="fa-solid fa-ranking-star"></i> Merit List</a></li>
+          <li><a href="#fees" class="nav-item" data-section="fees"><i class="fa-solid fa-indian-rupee-sign"></i> Fee Management</a></li>
+          <li><a href="#admission-confirm" class="nav-item" data-section="admission-confirm"><i class="fa-solid fa-award"></i> Admission Confirm</a></li>
+          <li><a href="#reports" class="nav-item" data-section="reports"><i class="fa-solid fa-chart-column"></i> Reports</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="reset-demo-btn" class="btn btn-outline w-100 btn-sm"><i class="fa-solid fa-rotate"></i> Reset Demo Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Navigation Bar -->
+      <header class="top-bar">
+        <div class="top-left">
+          <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Toggle Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h1 id="page-title">Admission Dashboard</h1>
+        </div>
+        <div class="top-right">
+          <button id="dark-mode-toggle" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+          <div class="user-badge" id="open-auth-btn" role="button" tabindex="0">
+            <i class="fa-solid fa-circle-user"></i>
+            <div>
+              <strong id="current-user-name">Admin User</strong>
+              <small id="current-user-role">Admin</small>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- 1. DASHBOARD -->
+        <section id="dashboard" class="page-section active">
+          <div class="stats-grid" id="dashboard-stats"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Enrollment Pipeline by Status</h3>
+              </div>
+              <div id="status-breakdown" class="bar-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Recent Applications</h3>
+                <button class="btn btn-sm btn-light" onclick="navigateTo('applications')">View All</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Applicant</th>
+                      <th>Course</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-apps-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. STUDENT REGISTRATION -->
+        <section id="register" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>New Student Registration</h3>
+              <span class="badge badge-purple">Step 1: Applicant Profile</span>
+            </div>
+            <form id="student-reg-form" class="form-grid">
+              <label>Full Name *
+                <input type="text" name="name" placeholder="e.g., Ananya Verma" required>
+              </label>
+              <label>Email Address *
+                <input type="email" name="email" placeholder="ananya@email.com" required>
+              </label>
+              <label>Phone Number *
+                <input type="tel" name="phone" placeholder="+91 9876543210" required>
+              </label>
+              <label>Date of Birth *
+                <input type="date" name="dob" required>
+              </label>
+              <label>Gender *
+                <select name="gender" required>
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>Parent / Guardian Name *
+                <input type="text" name="parent_name" placeholder="Mr. Rajesh Verma" required>
+              </label>
+              <label>Parent Phone *
+                <input type="tel" name="parent_phone" placeholder="+91 9876543211" required>
+              </label>
+              <label class="span-2">Residential Address *
+                <input type="text" name="address" placeholder="House No., Street, City, State" required>
+              </label>
+              <div class="span-2 form-actions">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-check"></i> Register Student &amp; Proceed to Application</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. MULTI-STEP APPLICATION FORM -->
+        <section id="apply" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Online Admission Application</h3>
+              <div class="stepper" id="app-stepper">
+                <span class="step active" data-step="1">1. Applicant &amp; Course</span>
+                <span class="step" data-step="2">2. Academic Record</span>
+                <span class="step" data-step="3">3. Declaration</span>
+              </div>
+            </div>
+            <form id="multi-step-app-form">
+              <!-- Step 1 -->
+              <div class="form-step active" data-step="1">
+                <div class="form-grid">
+                  <label>Select Registered Applicant *
+                    <select id="app-applicant-select" name="applicant_id" required></select>
+                  </label>
+                  <label>Select Course / Stream *
+                    <select name="course" required>
+                      <option value="Class 1 - 10 (CBSE)">Class 1 - 10 (CBSE)</option>
+                      <option value="Class 1 - 10 (ICSE)">Class 1 - 10 (ICSE)</option>
+                      <option value="Class 1 - 10 (State Board)">Class 1 - 10 (State Board)</option>
+                      <option value="11th Science">11th Science</option>
+                      <option value="11th Commerce">11th Commerce</option>
+                      <option value="11th Arts">11th Arts</option>
+                    </select>
+                  </label>
+                  <label>Academic Session
+                    <input type="text" name="session" value="2026-2027" readonly>
+                  </label>
+                  <label>Category
+                    <select name="category">
+                      <option value="General">General</option>
+                      <option value="OBC">OBC</option>
+                      <option value="SC/ST">SC/ST</option>
+                      <option value="EWS">EWS</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-primary" onclick="changeStep(2)">Next: Academic Details <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+              </div>
+
+              <!-- Step 2 -->
+              <div class="form-step" data-step="2">
+                <div class="form-grid">
+                  <label>Previous School Name *
+                    <input type="text" name="prev_school" placeholder="Delhi Public School" required>
+                  </label>
+                  <label>Previous Board *
+                    <input type="text" name="prev_board" placeholder="CBSE / ICSE / State" required>
+                  </label>
+                  <label>Previous Aggregate Score (%) *
+                    <input type="number" name="academic_score" min="0" max="100" step="0.1" placeholder="88.5" required>
+                  </label>
+                  <label>Year of Passing *
+                    <input type="number" name="passing_year" value="2026" min="2020" max="2026" required>
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-outline" onclick="changeStep(1)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                  <button type="button" class="btn btn-primary" onclick="changeStep(3)">Next: Review &amp; Submit <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+              </div>
+
+              <!-- Step 3 -->
+              <div class="form-step" data-step="3">
+                <div class="info-box">
+                  <h4><i class="fa-solid fa-circle-info"></i> Applicant Declaration</h4>
+                  <p>I hereby declare that all personal and academic information provided is accurate. Submitting this form sets the application status to <strong>Submitted</strong> and queues it for document verification and entrance assessment.</p>
+                </div>
+                <label class="checkbox-row">
+                  <input type="checkbox" required> I confirm that the details entered above are true and complete.
+                </label>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-outline" onclick="changeStep(2)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                  <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Submit Application</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 4. APPLICATION LISTING -->
+        <section id="applications" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>All Applications</h3>
+              <button class="btn btn-primary btn-sm" onclick="navigateTo('apply')"><i class="fa-solid fa-plus"></i> New Application</button>
+            </div>
+            <div class="filter-bar">
+              <input type="search" id="filter-search" placeholder="Search by applicant name or ID...">
+              <select id="filter-status">
+                <option value="">All Statuses</option>
+                <option value="Submitted">Submitted</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Shortlisted">Shortlisted</option>
+                <option value="Merit List">Merit List</option>
+                <option value="Admitted">Admitted</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+              <select id="filter-course">
+                <option value="">All Courses</option>
+                <option value="Class 1 - 10 (CBSE)">Class 1 - 10 (CBSE)</option>
+                <option value="Class 1 - 10 (ICSE)">Class 1 - 10 (ICSE)</option>
+                <option value="Class 1 - 10 (State Board)">Class 1 - 10 (State Board)</option>
+                <option value="11th Science">11th Science</option>
+                <option value="11th Commerce">11th Commerce</option>
+                <option value="11th Arts">11th Arts</option>
+              </select>
+              <input type="date" id="filter-date" title="Filter by submission date">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>App ID</th>
+                    <th>Applicant</th>
+                    <th>Course</th>
+                    <th>Academic %</th>
+                    <th>Entrance</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="applications-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. APPLICATION DETAIL -->
+        <section id="application-detail" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Application Dossier</h3>
+              <select id="detail-app-select" aria-label="Select application to inspect"></select>
+            </div>
+            <div id="application-detail-content"></div>
+          </div>
+        </section>
+
+        <!-- 6. DOCUMENT UPLOAD -->
+        <section id="documents" class="page-section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Upload Required Document</h3>
+              </div>
+              <form id="doc-upload-form" class="form-stack">
+                <label>Applicant *
+                  <select id="doc-applicant-select" name="applicant_id" required></select>
+                </label>
+                <label>Document Type *
+                  <select name="doc_type" required>
+                    <option value="Passport Size Photo">Passport Size Photo</option>
+                    <option value="Birth Certificate">Birth Certificate</option>
+                    <option value="Previous Marksheet">Previous Marksheet</option>
+                    <option value="Transfer Certificate">Transfer Certificate</option>
+                    <option value="Identity Proof">Identity Proof</option>
+                    <option value="Parent's ID Proof">Parent's ID Proof</option>
+                  </select>
+                </label>
+                <label>Choose File (PDF/JPG/PNG) *
+                  <input type="file" id="doc-file-input" accept=".pdf,.jpg,.jpeg,.png" required>
+                </label>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-upload"></i> Upload Document</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Uploaded Documents &amp; Verification</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Applicant</th>
+                      <th>Document</th>
+                      <th>File</th>
+                      <th>Status</th>
+                      <th>Verify</th>
+                    </tr>
+                  </thead>
+                  <tbody id="documents-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. APPLICATION REVIEW -->
+        <section id="review" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Admission Committee Review</h3>
+            </div>
+            <form id="review-form" class="form-grid">
+              <label>Select Application *
+                <select id="review-app-select" name="app_id" required></select>
+              </label>
+              <label>Decision / Updated Status *
+                <select name="status" required>
+                  <option value="Under Review">Under Review</option>
+                  <option value="Shortlisted">Shortlisted</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </label>
+              <label class="span-2">Reviewer Comments &amp; Feedback *
+                <textarea name="comments" rows="3" placeholder="Enter document verification notes or interview feedback..." required></textarea>
+              </label>
+              <div class="span-2 form-actions">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check-double"></i> Save Review &amp; Notify Applicant</button>
+              </div>
+            </form>
+          </div>
+          <div class="card mt-1">
+            <h3>Review Queue</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>App ID</th>
+                    <th>Applicant</th>
+                    <th>Course</th>
+                    <th>Current Status</th>
+                    <th>Reviewer Comments</th>
+                  </tr>
+                </thead>
+                <tbody id="review-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. ENTRANCE EXAM MANAGEMENT -->
+        <section id="exam-scores" class="page-section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Schedule Exam / Enter Score</h3>
+              </div>
+              <form id="exam-form" class="form-stack">
+                <label>Applicant *
+                  <select id="exam-applicant-select" name="applicant_id" required></select>
+                </label>
+                <label>Subject / Test Paper *
+                  <select name="subject" required>
+                    <option value="General Aptitude & Mathematics">General Aptitude &amp; Mathematics</option>
+                    <option value="Science & Analytical Reasoning">Science &amp; Analytical Reasoning</option>
+                    <option value="English & Commerce Fundamentals">English &amp; Commerce Fundamentals</option>
+                    <option value="Humanities & General Awareness">Humanities &amp; General Awareness</option>
+                  </select>
+                </label>
+                <label>Exam Date *
+                  <input type="date" name="exam_date" value="2026-06-15" required>
+                </label>
+                <label>Score Obtained (out of 100) *
+                  <input type="number" name="score" min="0" max="100" placeholder="86" required>
+                </label>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Exam Score</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Entrance Examination Results</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Applicant</th>
+                      <th>Subject</th>
+                      <th>Exam Date</th>
+                      <th>Score</th>
+                    </tr>
+                  </thead>
+                  <tbody id="exam-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. MERIT LIST GENERATION -->
+        <section id="merit-list" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Merit List Generator</h3>
+              <div class="flex-gap">
+                <select id="merit-course-filter">
+                  <option value="">All Courses</option>
+                  <option value="Class 1 - 10 (CBSE)">Class 1 - 10 (CBSE)</option>
+                  <option value="Class 1 - 10 (ICSE)">Class 1 - 10 (ICSE)</option>
+                  <option value="Class 1 - 10 (State Board)">Class 1 - 10 (State Board)</option>
+                  <option value="11th Science">11th Science</option>
+                  <option value="11th Commerce">11th Commerce</option>
+                  <option value="11th Arts">11th Arts</option>
+                </select>
+                <button id="generate-merit-btn" class="btn btn-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Merit List</button>
+              </div>
+            </div>
+            <p class="muted-text">Composite Score Formula: <strong>50% Academic Score + 50% Entrance Exam Score</strong> (Minimum cutoff: 60.0).</p>
+            <div class="table-wrap mt-1">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Applicant</th>
+                    <th>Course</th>
+                    <th>Academic (50%)</th>
+                    <th>Entrance (50%)</th>
+                    <th>Total Composite</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="merit-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. FEE MANAGEMENT -->
+        <section id="fees" class="page-section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Record Fee Payment</h3>
+              </div>
+              <form id="fee-form" class="form-stack">
+                <label>Applicant *
+                  <select id="fee-applicant-select" name="applicant_id" required></select>
+                </label>
+                <label>Fee Category *
+                  <select name="fee_type" required>
+                    <option value="Admission & Registration Fee">Admission &amp; Registration Fee (₹5,000)</option>
+                    <option value="Term 1 Tuition Fee">Term 1 Tuition Fee (₹18,500)</option>
+                    <option value="Annual Lab & Library Fee">Annual Lab &amp; Library Fee (₹4,500)</option>
+                  </select>
+                </label>
+                <label>Amount (INR) *
+                  <input type="number" name="amount" value="5000" min="100" required>
+                </label>
+                <label>Payment Date *
+                  <input type="date" name="paid_date" value="2026-06-20" required>
+                </label>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-credit-card"></i> Collect Payment &amp; Issue Receipt</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Fee Ledger &amp; Receipts</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Receipt #</th>
+                      <th>Applicant</th>
+                      <th>Fee Type</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                      <th>Receipt</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fees-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. ADMISSION CONFIRMATION -->
+        <section id="admission-confirm" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Final Admission Confirmation &amp; Offer Letters</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>App ID</th>
+                    <th>Applicant</th>
+                    <th>Course</th>
+                    <th>Fee Paid</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admission-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12. REPORTS & ANALYTICS -->
+        <section id="reports" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Admission &amp; Course-Wise Reports</h3>
+              <button id="export-csv-btn" class="btn btn-primary btn-sm"><i class="fa-solid fa-file-csv"></i> Export CSV Report</button>
+            </div>
+            <div class="grid-2 mt-1">
+              <div>
+                <h4>Course-Wise Enrollment Breakdown</h4>
+                <div class="table-wrap mt-1">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Course</th>
+                        <th>Total Apps</th>
+                        <th>Admitted</th>
+                        <th>Avg Score</th>
+                      </tr>
+                    </thead>
+                    <tbody id="course-report-body"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h4>Demographic Distribution</h4>
+                <div id="demographic-report" class="bar-list mt-1"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
