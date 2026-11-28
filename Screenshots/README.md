@@ -8,3 +8,6 @@ This folder contains screenshots of the AdmitSchool project.
 - Application Form
 - Application List
 - Merit List
+
+## Live Demo
+(https://sahna4352.github.io/AdmitSchool/)
